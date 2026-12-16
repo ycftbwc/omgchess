@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">omgchess</string>
+    <string name="engine_channel_name">Stockfish Engine</string>
+</resources>
