@@ -21,12 +21,12 @@ class PositionRulesTest {
     @Test
     fun sanDisambiguationAndCheckMate() {
         // Two rooks on a1 and h1 can both reach d1; file disambiguation Rad1
-        val pos = Position.fromFen("4k3/8/8/8/8/8/8/R3K2R w - - 0 1")
+        val pos = Position.fromFen("4k3/8/8/8/8/8/6K1/R6R w - - 0 1")
         val move = Move(Squares.A1, Squares.D1)
         assertEquals("Rad1", pos.moveToSan(move))
 
         // Two rooks on a1 and a8 can both reach a4; rank disambiguation R1a4
-        val rankPos = Position.fromFen("R3k3/8/8/8/8/8/8/R3K3 w - - 0 1")
+        val rankPos = Position.fromFen("R7/4k3/8/8/8/8/8/R3K3 w - - 0 1")
         assertEquals("R1a4", rankPos.moveToSan(Move(Squares.A1, Squares.fromAlgebraic("a4"))))
 
         // Fool's mate produces '#'
