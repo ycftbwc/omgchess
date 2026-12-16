@@ -27,7 +27,7 @@ class PositionRulesTest {
 
         // Two rooks on a1 and a8 can both reach a4; rank disambiguation R1a4
         val rankPos = Position.fromFen("R3k3/8/8/8/8/8/8/R3K3 w - - 0 1")
-        assertEquals("R1a4", rankPos.moveToSan(Move(Squares.A1, Squares.A4)))
+        assertEquals("R1a4", rankPos.moveToSan(Move(Squares.A1, Squares.fromAlgebraic("a4"))))
 
         // Fool's mate produces '#'
         var game = Position.STARTPOS
