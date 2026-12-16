@@ -92,8 +92,7 @@ class StockfishEngine {
         goParams: GoParams,
         onInfo: (ThinkingInfo) -> Unit
     ): BestMoveResult? {
-        val waiter: CompletableDeferred<BestMoveResult?>
-        lifecycleMutex.withLock {
+        val waiter: CompletableDeferred<BestMoveResult?> = lifecycleMutex.withLock {
             if (process?.isAlive != true || currentBinaryPath != binaryPath) {
                 shutdownLocked()
                 startLocked(binaryPath, config)
@@ -101,15 +100,16 @@ class StockfishEngine {
                 stopAndAwaitLocked()
             }
 
-            waiter = CompletableDeferred()
+            val newWaiter = CompletableDeferred<BestMoveResult?>()
             synchronized(ioLock) {
                 activeInfoCallback = onInfo
                 lastInfoEmitMs = 0L
-                searchWaiter = waiter
+                searchWaiter = newWaiter
                 state = EngineState.THINKING
             }
 
             sendPositionAndGo(uciMoves, goParams, ponder = false)
+            newWaiter
         }
 
         return waiter.await()
@@ -133,20 +133,20 @@ class StockfishEngine {
     }
 
     suspend fun ponderHit(onInfo: (ThinkingInfo) -> Unit): BestMoveResult? {
-        val waiter: CompletableDeferred<BestMoveResult?>
-        lifecycleMutex.withLock {
+        val waiter: CompletableDeferred<BestMoveResult?> = lifecycleMutex.withLock {
             if (process?.isAlive != true || state != EngineState.PONDERING) {
-                return null
+                return@withLock null
             }
-            waiter = synchronized(ioLock) {
-                val existing = searchWaiter ?: return@withLock null
+            val existing = synchronized(ioLock) {
+                val w = searchWaiter ?: return@synchronized null
                 activeInfoCallback = onInfo
                 lastInfoEmitMs = 0L
                 state = EngineState.THINKING
-                existing
-            }
+                w
+            } ?: return@withLock null
             sendLine("ponderhit")
-        }
+            existing
+        } ?: return null
         return waiter.await()
     }
 
